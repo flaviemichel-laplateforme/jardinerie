@@ -18,6 +18,8 @@ export function useCatalogFilters() {
   const activeSubcategories = searchParams.get('subcategories') ? searchParams.get('subcategories').split(',') : [];
   const activeExpositions = searchParams.get('expositions') ? searchParams.get('expositions').split(',') : [];
   const activeWater = searchParams.get('water') ? searchParams.get('water').split(',') : [];
+  const activeSoilTypes = searchParams.get('soil_types') ? searchParams.get('soil_types').split(',') : [];
+  const activeSoilPh = searchParams.get('soil_ph') ? searchParams.get('soil_ph').split(',') : [];
   const activeCriteria = searchParams.get('criteria') ? searchParams.get('criteria').split(',') : [];
   const activePrice = {
     min: searchParams.get('price_min') || '',
@@ -35,7 +37,7 @@ export function useCatalogFilters() {
   const updateFilters = (newFilters) => {
     const params = new URLSearchParams(searchParams);
 
-    for (const key of ['categories', 'subcategories', 'expositions', 'water', 'criteria']) {
+    for (const key of ['categories', 'subcategories', 'expositions', 'water', 'soil_types', 'soil_ph', 'criteria']) {
       if (newFilters[key] && newFilters[key].length > 0) {
         params.set(key, newFilters[key].join(','));
       } else {
@@ -72,6 +74,8 @@ export function useCatalogFilters() {
     activeExpositions,
     activePrice,
     activeWater,
+    activeSoilTypes,
+    activeSoilPh,
     isPending,
     updateFilters,
     resetFilters,
