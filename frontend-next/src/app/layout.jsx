@@ -3,6 +3,7 @@ import { Lato } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
 import SiteChrome from '../components/layouts/SiteChrome';
+import { SITE_URL, site } from '../config/site';
 
 // La police est téléchargée au moment du build et servie par le site lui-même (plus de requête vers Google Fonts).
 const lato = Lato({
@@ -12,31 +13,26 @@ const lato = Lato({
   variable: '--font-lato',
 });
 
-const siteName = 'La Jardinerie';
-const defaultTitle = 'La Jardinerie — Végétaux & Jardinage';
-const defaultDescription =
-  "La Jardinerie : vente en ligne de végétaux et d'articles de jardinage, avec fiches techniques détaillées et conseils personnalisés pour choisir la plante adaptée à votre intérieur.";
-
 // Tant que ce site n'a pas remplacé l'ancien, Google ne doit pas l'indexer : sinon il verrait deux sites identiques
 // (contenu dupliqué) et pourrait pénaliser le vrai. SITE_INDEXABLE=true ne sera défini qu'au moment de la bascule.
 const indexable = process.env.SITE_INDEXABLE === 'true';
 
 // Titre par défaut + modèle : chaque page n'a plus qu'à donner son titre, le nom du site est ajouté automatiquement.
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://jardinerie.vercel.app'),
-  title: { default: defaultTitle, template: `%s | ${siteName}` },
-  description: defaultDescription,
+  metadataBase: new URL(SITE_URL),
+  title: { default: site.title, template: `%s | ${site.name}` },
+  description: site.description,
   icons: { icon: '/favicon.png' },
   robots: indexable ? undefined : { index: false, follow: false },
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
-    siteName,
-    title: defaultTitle,
-    description: defaultDescription,
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
     images: ['/assets/img/og-image.jpg'],
   },
-  twitter: { card: 'summary_large_image', title: defaultTitle, description: defaultDescription },
+  twitter: { card: 'summary_large_image', title: site.title, description: site.description },
 };
 
 export default function RootLayout({ children }) {

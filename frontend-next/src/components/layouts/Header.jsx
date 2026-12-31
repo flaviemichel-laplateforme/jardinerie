@@ -14,6 +14,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useApi } from '../../hooks/useApi';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { filterService } from '../../services/filterService';
+import { site } from '../../config/site';
 
 export default function Header() {
   const { cartCount } = useCart();
@@ -128,7 +129,7 @@ export default function Header() {
         <Link href="/" className="flex items-center">
           <img
             src={logoImage.src}
-            alt="La Jardinerie, accueil"
+            alt={`${site.name}, accueil`}
             className="h-16 w-16 md:h-24 md:w-24 rounded-full border border-jardinerie-primary bg-white object-cover shadow-sm scale-110"
           />
         </Link>

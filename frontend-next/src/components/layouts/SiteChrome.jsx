@@ -8,6 +8,7 @@ import Header from './Header';
 import Footer from './Footer';
 import BackToTop from '../ui/BackToTop';
 import { recordPageView } from '../../utils/navigationHistory';
+import { colors } from '../../config/theme.mjs';
 
 /**
  * Habillage commun à toutes les pages (remplace MainLayout de l'ancienne version) : bandeau, en-tête, pied de page,
@@ -62,8 +63,8 @@ export default function SiteChrome({ children }) {
         toastOptions={{
           duration: 4000,
           className: 'border border-jardinerie-primary bg-jardinerie-bg text-jardinerie-text shadow-lg',
-          success: { iconTheme: { primary: '#027148', secondary: '#EDF0E2' } },
-          error: { iconTheme: { primary: '#E63946', secondary: '#EDF0E2' } },
+          success: { iconTheme: { primary: colors.primary, secondary: colors.bg } },
+          error: { iconTheme: { primary: '#E63946', secondary: colors.bg } },
         }}
       />
       {/* Bandeau d'information (livraison offerte), absent de l'espace d'administration */}

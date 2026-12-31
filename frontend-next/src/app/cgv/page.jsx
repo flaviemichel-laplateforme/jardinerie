@@ -1,8 +1,9 @@
 import LegalPageLayout from '../../components/legal/LegalPageLayout';
+import { site } from '../../config/site';
 
 export const metadata = {
   title: 'Conditions générales de vente',
-  description: "Conditions générales de vente de La Jardinerie : commandes, prix, paiement, livraison, rétractation et garanties.",
+  description: `Conditions générales de vente de ${site.name} : commandes, prix, paiement, livraison, rétractation et garanties.`,
   alternates: { canonical: '/cgv' },
 };
 
@@ -13,7 +14,7 @@ export default function Cgv() {
         <h2 className="legal-heading">1. Objet</h2>
         <p className="legal-paragraph">
           Les présentes Conditions Générales de Vente (CGV) régissent les
-          relations contractuelles entre La Jardinerie et toute personne
+          relations contractuelles entre {site.name} et toute personne
           effectuant un achat sur le site. Toute commande passée sur le site
           implique l’acceptation pleine et entière des présentes CGV.
         </p>
@@ -23,7 +24,7 @@ export default function Cgv() {
         <h2 className="legal-heading">2. Prix</h2>
         <p className="legal-paragraph">
           Les prix des produits sont indiqués en euros, toutes taxes
-          comprises (TTC). La Jardinerie se réserve le droit de modifier ses
+          comprises (TTC). {site.name} se réserve le droit de modifier ses
           prix à tout moment, étant entendu que le prix figurant au moment de
           la commande sera le seul applicable à l’acheteur.
         </p>
@@ -43,7 +44,7 @@ export default function Cgv() {
         <p className="legal-paragraph">
           Le paiement s’effectue en ligne, par carte bancaire, via un
           prestataire de paiement sécurisé. Aucune donnée bancaire n’est
-          conservée par La Jardinerie.
+          conservée par {site.name}.
         </p>
       </section>
 

@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import LegalPageLayout from '../../components/legal/LegalPageLayout';
+import { site } from '../../config/site';
 
 export const metadata = {
   title: 'Accessibilité : non conforme',
-  description: "Déclaration d'accessibilité de La Jardinerie : état de conformité au RGAA, limites connues et moyens de nous signaler un problème.",
+  description: `Déclaration d'accessibilité de ${site.name} : état de conformité au RGAA, limites connues et moyens de nous signaler un problème.`,
   alternates: { canonical: '/accessibilite' },
 };
 
@@ -14,8 +15,8 @@ export default function Accessibilite() {
     <LegalPageLayout title="Déclaration d’accessibilité">
       <section>
         <p className="legal-paragraph">
-          La Jardinerie s’engage à rendre son site accessible à toutes et à tous, conformément à l’article 47 de la loi
-          n° 2005-102 du 11 février 2005. Cette déclaration s’applique au site La Jardinerie.
+          {site.name} s’engage à rendre son site accessible à toutes et à tous, conformément à l’article 47 de la loi
+          n° 2005-102 du 11 février 2005. Cette déclaration s’applique au site {site.name}.
         </p>
       </section>
 

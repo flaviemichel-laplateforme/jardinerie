@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { site } from '../../config/site';
 
 export default function Footer() {
   return (
@@ -12,10 +13,10 @@ export default function Footer() {
           {/* Colonne 1 : Identité visuelle */}
           <div className="flex flex-col space-y-4">
             <span className="text-xl font-bold uppercase tracking-wider text-jardinerie-text">
-              La Jardinerie
+              {site.name}
             </span>
             <p className="max-w-xs text-sm leading-relaxed text-jardinerie-text">
-              Votre spécialiste en végétaux et aménagement paysager. Nous vous accompagnons dans la création et l’entretien de vos espaces verts depuis 2026.
+              {site.footerText}
             </p>
           </div>
 
@@ -79,7 +80,7 @@ export default function Footer() {
       {/* Bandeau de copyright */}
       <div className="w-full border-t border-jardinerie-bg/20 bg-jardinerie-primary">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-jardinerie-light md:flex-row md:gap-0">
-          <span className="text-center">&copy; {process.env.BUILD_YEAR} La Jardinerie. Tous droits réservés.</span>
+          <span className="text-center">&copy; {process.env.BUILD_YEAR} {site.name}. Tous droits réservés.</span>
           <span>Projet DWWM - E-commerce</span>
         </div>
       </div>

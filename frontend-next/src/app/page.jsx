@@ -4,6 +4,7 @@ import { fetchFromServer } from '../services/fetchFromServer';
 import HeroBanner from '../components/ui/HeroBanner';
 import SplitSection from '../components/catalog/SplitSection';
 import ProductRow from '../components/catalog/ProductRow';
+import { site } from '../config/site';
 
 // Catégorie "Aromatiques"
 const AROMATIC_CATEGORY_ID = '7';
@@ -39,7 +40,7 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Le titre principal de la page, lu par Google et par les lecteurs d'écran (la bannière n'est qu'une image) */}
-      <h1 className="sr-only">La Jardinerie : végétaux et articles de jardinage en ligne</h1>
+      <h1 className="sr-only">{site.homeHeading}</h1>
 
       <HeroBanner
         buttonText="Voir les offres du moment"

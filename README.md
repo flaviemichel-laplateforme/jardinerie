@@ -87,6 +87,18 @@ L'application est alors accessible sur `http://localhost:5173`.
 > **Migration en cours :** une nouvelle version du front-end en Next.js (meilleur référencement) est construite dans `frontend-next/`,
 > à côté de celle-ci. Voir `frontend-next/README.md`. L'application ci-dessus reste celle déployée en production.
 
+## Changer le nom, les coordonnées ou les couleurs du site
+
+| Quoi | Fichier |
+|---|---|
+| Nom, description, coordonnées, informations légales (nouveau site) | `frontend-next/src/config/site.js` |
+| Couleurs (nouveau site) | `frontend-next/src/config/theme.mjs` |
+| Nom, adresse de contact et couleur des e-mails | `backend/src/Core/SiteConfig.php` |
+| Nom et adresse de l'expéditeur des e-mails | `MAIL_FROM_NAME` et `MAIL_FROM_EMAIL` dans `backend/.env` |
+
+Le logo est dans `frontend-next/src/assets/img/Logo.png`. L'ancien site (`frontend/`) n'utilise pas ces fichiers.
+**Les coordonnées actuelles sont fictives : à remplacer avant l'ouverture.**
+
 ## Tests automatisés (back-end)
 
 ```

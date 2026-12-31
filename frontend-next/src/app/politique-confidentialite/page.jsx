@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import LegalPageLayout from '../../components/legal/LegalPageLayout';
+import { site } from '../../config/site';
 
 export const metadata = {
   title: 'Politique de confidentialité',
-  description: "Comment La Jardinerie collecte, utilise et protège vos données personnelles, et comment exercer vos droits (RGPD).",
+  description: `Comment ${site.name} collecte, utilise et protège vos données personnelles, et comment exercer vos droits (RGPD).`,
   alternates: { canonical: '/politique-confidentialite' },
 };
 
@@ -13,8 +14,8 @@ export default function PolitiqueConfidentialite() {
       <section>
         <h2 className="legal-heading">1. Données collectées</h2>
         <p className="legal-paragraph">
-          Lors de la création d’un compte ou d’une commande, La Jardinerie
-          collecte les données suivantes : nom, prénom, adresse e-mail,
+          Lors de la création d’un compte ou d’une commande,{' '}
+          {site.name} collecte les données suivantes : nom, prénom, adresse e-mail,
           adresse postale, et historique de commandes.
         </p>
         <p className="legal-paragraph">
@@ -83,7 +84,7 @@ export default function PolitiqueConfidentialite() {
       <section>
         <h2 className="legal-heading">5. Destinataires des données</h2>
         <p className="legal-paragraph">
-          Vos données sont destinées exclusivement à La Jardinerie et à ses
+          Vos données sont destinées exclusivement à {site.name} et à ses
           prestataires techniques nécessaires au bon fonctionnement du site :
           l’hébergement du site et de l’API, l’envoi des e-mails liés à votre
           compte et à vos commandes (Brevo), le contrôle anti-robots des formulaires
@@ -132,7 +133,7 @@ export default function PolitiqueConfidentialite() {
         <h2 className="legal-heading">8. Contact</h2>
         <p className="legal-paragraph">
           Pour toute question relative à vos données personnelles, vous
-          pouvez nous contacter à l’adresse : contact@lajardinerie.fr.
+          pouvez nous contacter à l’adresse : {site.contact.email}.
         </p>
       </section>
     </LegalPageLayout>

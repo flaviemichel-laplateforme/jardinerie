@@ -14,12 +14,13 @@ import { LoadingState } from '../account/DataState';
 import CheckoutStepper from './CheckoutStepper';
 import OrderRecap from './OrderRecap';
 import PaymentForm from './PaymentForm';
+import { colors } from '../../config/theme.mjs';
 
 // « pure » : le script de Stripe ne se charge qu'à l'appel de loadStripe, donc seulement sur cette page (et une seule fois)
 let stripePromise = null;
 const getStripe = () => (stripePromise ??= loadStripe(STRIPE_PUBLIC_KEY));
 
-const ELEMENTS_APPEARANCE = { theme: 'stripe', variables: { colorPrimary: '#027148' } };
+const ELEMENTS_APPEARANCE = { theme: 'stripe', variables: { colorPrimary: colors.primary } };
 
 /**
  * Étape 3 : paiement. À l'ouverture, l'API crée l'intention de paiement : elle relit prix, stock et livraison dans la base,

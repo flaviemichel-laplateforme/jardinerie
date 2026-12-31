@@ -12,8 +12,7 @@ import ProductBotanicalSheet from '../../../components/catalog/ProductBotanicalS
 import ProductBuyBox from '../../../components/catalog/ProductBuyBox';
 import BackButton from '../../../components/catalog/BackButton';
 import placeholderImg from '../../../assets/img/placeholder-vegetaux.png';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jardinerie.vercel.app';
+import { SITE_URL, site } from '../../../config/site';
 
 /** "12-monstera-deliciosa" -> 12 ; null si l'adresse ne commence pas par un identifiant */
 function productIdFromSlug(slug) {
@@ -55,7 +54,7 @@ export async function generateMetadata({ params }) {
   if (!product) return { title: 'Produit introuvable' };
 
   const description = truncate(
-    summaryOf(product) || `${product.product_name} : ${product.subcategory_name ?? product.category_name}, à découvrir sur La Jardinerie.`
+    summaryOf(product) || `${product.product_name} : ${product.subcategory_name ?? product.category_name}, à découvrir sur ${site.name}.`
   );
   const image = product.main_image_url ? resolveAssetUrl(product.main_image_url) : undefined;
 
@@ -67,7 +66,7 @@ export async function generateMetadata({ params }) {
     openGraph: {
       type: 'website',
       locale: 'fr_FR',
-      siteName: 'La Jardinerie',
+      siteName: site.name,
       title: product.product_name,
       description,
       ...(image && { images: [image] }),

@@ -1,9 +1,10 @@
 import CatalogPage from '../../components/catalog/CatalogPage';
+import { site } from '../../config/site';
 
 // Les variantes filtrées (?categories=…) pointent vers l'adresse sans filtre : Google n'indexe qu'une page par rayon.
 export const metadata = {
   title: 'Tous nos produits',
-  description: "Tout le catalogue de La Jardinerie : plantes d'intérieur et d'extérieur, aromatiques, outils et terreaux, avec filtres par exposition, arrosage et prix.",
+  description: `Tout le catalogue de ${site.name} : plantes d'intérieur et d'extérieur, aromatiques, outils et terreaux, avec filtres par exposition, arrosage et prix.`,
   alternates: { canonical: '/produits' },
 };
 

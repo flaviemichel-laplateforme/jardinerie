@@ -1,7 +1,6 @@
 import { getAllProducts } from '../services/productData';
 import { productPath } from '../utils/productUrl';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jardinerie.vercel.app';
+import { SITE_URL } from '../config/site';
 
 // Pages fixes du site, avec leur importance relative (indication pour les moteurs de recherche)
 const STATIC_PAGES = [

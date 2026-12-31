@@ -26,6 +26,13 @@ Messages de commit en français : `feat(Next): …`, `fix(API): …`, `test(API)
 
 Expliquer les choix point par point, en français simple.
 
+## Configuration : où mettre une valeur
+
+- **Identité du site** (nom, coordonnées, informations légales) : `frontend-next/src/config/site.js`, et `backend/src/Core/SiteConfig.php` pour les e-mails. Garder le nom et l'adresse de contact identiques dans les deux.
+- **Couleurs** : `frontend-next/src/config/theme.mjs`.
+- **`.env`** : uniquement ce qui change selon l'environnement, et les secrets.
+- Ne jamais réécrire ces valeurs en dur dans une page ou un e-mail.
+
 ## Commandes
 
 ```bash
