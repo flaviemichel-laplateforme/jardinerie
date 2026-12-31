@@ -42,9 +42,9 @@ export const productService = {
     return buildRayonUrl(searchParams, 'vegetaux');
   },
 
-  /** Fiche produit unique */
+  /** Fiche produit unique. v=2 : réponse du nouveau site, les sols sont séparés des critères (soil_types, soil_ph) */
   buildProductDetailUrl(id) {
-    return `${PRODUCTS_ENDPOINT}/${id}`;
+    return `${PRODUCTS_ENDPOINT}/${id}?v=2`;
   },
 
   /** Vérification du stock en temps réel */

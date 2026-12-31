@@ -10,6 +10,8 @@ export default function FilterSidebar({
   activeSubcategories = [],
   activeExpositions = [],
   activeWater = [],
+  activeSoilTypes = [],
+  activeSoilPh = [],
   activeCriteria = [],
   activePrice = { min: '', max: '' },
   onFilterChange,
@@ -69,6 +71,8 @@ export default function FilterSidebar({
       subcategories: activeSubcategories,
       expositions: activeExpositions,
       water: activeWater,
+      soil_types: activeSoilTypes,
+      soil_ph: activeSoilPh,
       criteria: activeCriteria,
       price: { min: String(priceMin), max: String(priceMax) },
       ...patch,
@@ -94,6 +98,8 @@ export default function FilterSidebar({
     if (filterType === 'subcategories') updateFilters({ subcategories: toggleValue(activeSubcategories, stringValue) });
     if (filterType === 'expositions') updateFilters({ expositions: toggleValue(activeExpositions, stringValue) });
     if (filterType === 'water') updateFilters({ water: toggleValue(activeWater, stringValue) });
+    if (filterType === 'soil_types') updateFilters({ soil_types: toggleValue(activeSoilTypes, stringValue) });
+    if (filterType === 'soil_ph') updateFilters({ soil_ph: toggleValue(activeSoilPh, stringValue) });
     if (filterType === 'criteria') updateFilters({ criteria: toggleValue(activeCriteria, stringValue) });
   };
 
@@ -122,6 +128,8 @@ export default function FilterSidebar({
     activeSubcategories.length > 0 ||
     activeExpositions.length > 0 ||
     activeWater.length > 0 ||
+    activeSoilTypes.length > 0 ||
+    activeSoilPh.length > 0 ||
     activeCriteria.length > 0 ||
     (activePrice && (activePrice.min !== '' || activePrice.max !== ''));
 
@@ -145,6 +153,9 @@ export default function FilterSidebar({
 
   const exposureOrder = ['Sun', 'Partial Shade', 'Shade'];
   const waterOrder = ['Low', 'Medium', 'High'];
+  // Du plus acide au plus alcalin. Une valeur ajoutée depuis l'admin n'est pas dans cette liste : elle passe à la fin.
+  const phOrder = ['Acide', 'Neutre', 'Alcalin'];
+  const phRank = (label) => (phOrder.includes(label) ? phOrder.indexOf(label) : phOrder.length);
 
   const options = {
     categories: apiFilters.categories || [],
@@ -155,8 +166,16 @@ export default function FilterSidebar({
     water: (apiFilters.water || []).sort(
       (a, b) => waterOrder.indexOf(a.id) - waterOrder.indexOf(b.id)
     ),
+    soilTypes: apiFilters.soil_types || [],
+    soilPh: [...(apiFilters.soil_ph || [])].sort((a, b) => phRank(a.label) - phRank(b.label)),
     criteria: apiFilters.criteria || [],
   };
+
+  // Les deux filtres de sol s'affichent de la même façon : un seul bloc de JSX pour les deux.
+  const soilGroups = [
+    { key: 'soil_types', title: 'Nature du sol', items: options.soilTypes, active: activeSoilTypes },
+    { key: 'soil_ph', title: 'pH du sol', items: options.soilPh, active: activeSoilPh },
+  ].filter((group) => group.items.length > 0);
 
   const translateLabel = (technicalValue) => {
     const dictionary = {
@@ -182,6 +201,8 @@ export default function FilterSidebar({
     ...activeSubcategories.map((id) => ({ key: `subcat-${id}`, label: labelOf(options.subcategories, id), onRemove: () => handleCheckboxChange('subcategories', id) })),
     ...activeExpositions.map((id) => ({ key: `exp-${id}`, label: translateLabel(id), onRemove: () => handleCheckboxChange('expositions', id) })),
     ...activeWater.map((id) => ({ key: `water-${id}`, label: translateLabel(id), onRemove: () => handleCheckboxChange('water', id) })),
+    ...activeSoilTypes.map((id) => ({ key: `soil-type-${id}`, label: `Sol : ${labelOf(options.soilTypes, id)}`, onRemove: () => handleCheckboxChange('soil_types', id) })),
+    ...activeSoilPh.map((id) => ({ key: `soil-ph-${id}`, label: `pH : ${labelOf(options.soilPh, id)}`, onRemove: () => handleCheckboxChange('soil_ph', id) })),
     ...activeCriteria.map((id) => ({ key: `criteria-${id}`, label: labelOf(options.criteria, id), onRemove: () => handleCheckboxChange('criteria', id) })),
   ];
   if (activePrice.min !== '' || activePrice.max !== '') {
@@ -274,6 +295,25 @@ export default function FilterSidebar({
                 ))}
               </div>
             </div>
+
+            {soilGroups.map((group) => (
+              <div key={group.key} className="mb-6">
+                <h3 className="mb-3 text-sm font-semibold text-jardinerie-text/80">{group.title}</h3>
+                <div className="flex flex-col space-y-2">
+                  {group.items.map((item) => (
+                    <label key={`${group.key}-${item.id}`} className="group flex cursor-pointer items-center space-x-3">
+                      <input
+                        type="checkbox"
+                        className="form-checkbox h-4 w-4 rounded border-gray-300 accent-jardinerie-primary focus:ring-2 focus:ring-jardinerie-primary/50"
+                        checked={group.active.includes(String(item.id))}
+                        onChange={() => handleCheckboxChange(group.key, item.id)}
+                      />
+                      <span className="text-sm text-gray-600 transition-colors group-hover:text-jardinerie-primary">{item.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
 
             {options.criteria.length > 0 && (
               <div className="mb-6">

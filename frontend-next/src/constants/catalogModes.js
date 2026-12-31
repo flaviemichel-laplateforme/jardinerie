@@ -27,7 +27,7 @@ export const PRODUCTS_PER_PAGE = 12;
 
 // Seuls ces paramètres d'adresse sont des filtres. Les autres (ex. ?utm_source=…) sont ignorés : sinon chaque variante
 // d'adresse créerait sa propre entrée dans le cache du serveur.
-const FILTER_KEYS = ['search', 'categories', 'subcategories', 'expositions', 'water', 'criteria', 'price_min', 'price_max'];
+const FILTER_KEYS = ['search', 'categories', 'subcategories', 'expositions', 'water', 'soil_types', 'soil_ph', 'criteria', 'price_min', 'price_max'];
 
 /** Filtres actifs, dans un ordre fixe : la même sélection donne toujours la même chaîne (clé de cache, de liste…). */
 export function normalizeFilters(params) {

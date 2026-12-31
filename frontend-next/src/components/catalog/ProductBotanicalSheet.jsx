@@ -27,6 +27,11 @@ function formatPackaging({ packaging_type, pot_diameter_cm, volume_l }) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// [{ label: 'Drainé' }, { label: 'Humifère' }] -> "Drainé, humifère"
+function formatLabels(items = []) {
+  return items.map(({ label }, index) => (index === 0 ? label : label.toLowerCase())).join(', ');
+}
+
 // Une période peut traverser le changement d'année : décembre (12) → mars (3)
 function isInPeriod(month, start, end) {
   return start <= end ? month >= start && month <= end : month >= start || month <= end;
@@ -78,8 +83,8 @@ function SeasonCalendar({ periods }) {
 }
 
 /**
- * Fiche détaillée d'un produit (données du Lot A) : caractéristiques, conditionnement, calendrier de floraison et de
- * récolte, conseils d'entretien et critères (sol, pH, comestible…). Chaque partie n'apparaît que si elle est renseignée ;
+ * Fiche détaillée d'un produit (données du Lot A) : caractéristiques (dont nature et pH du sol), conditionnement, calendrier de floraison et de
+ * récolte, conseils d'entretien et critères (comestible, non toxique…). Chaque partie n'apparaît que si elle est renseignée ;
  * sans aucune donnée, la section entière disparaît. Composant serveur : tout est dans le HTML envoyé à Google.
  *
  * @param {object} product - Produit renvoyé par l'API (GET /api/products/{id})
@@ -91,6 +96,8 @@ export default function ProductBotanicalSheet({ product }) {
     ['Feuillage', FOLIAGE_LABELS[product.foliage]],
     ['Hauteur à maturité', hasValue(product.height_max_cm) && formatHeight(product.height_max_cm)],
     ['Rusticité', hasValue(product.hardiness_min_c) && `Jusqu’à ${product.hardiness_min_c} °C`],
+    ['Nature du sol', formatLabels(product.soil_types)],
+    ['pH du sol', formatLabels(product.soil_ph)],
     ['Entretien', DIFFICULTY_LABELS[product.difficulty]],
     ['Tolérance à la sécheresse', DROUGHT_LABELS[product.drought_tolerance]],
     ['Conditionnement', formatPackaging(product)],
