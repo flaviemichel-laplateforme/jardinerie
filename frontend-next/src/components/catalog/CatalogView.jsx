@@ -38,6 +38,8 @@ function CatalogContent({ mode, initial }) {
     activeExpositions,
     activePrice,
     activeWater,
+    activeSoilTypes,
+    activeSoilPh,
     isPending,
     updateFilters,
     resetFilters,
@@ -67,6 +69,8 @@ function CatalogContent({ mode, initial }) {
           activeSubcategories={activeSubcategories}
           activeExpositions={activeExpositions}
           activeWater={activeWater}
+          activeSoilTypes={activeSoilTypes}
+          activeSoilPh={activeSoilPh}
           activeCriteria={activeCriteria}
           activePrice={activePrice}
           onFilterChange={updateFilters}
