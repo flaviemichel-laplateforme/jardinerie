@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import useDebounce from '../../hooks/useDebounce';
 import { useApi } from '../../hooks/useApi';
@@ -14,6 +15,7 @@ export default function SearchBar() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef(null);
+  const inputRef = useRef(null);
   const router = useRouter();
 
   const { data: suggestions, loading, request } = useApi();
@@ -54,24 +56,38 @@ export default function SearchBar() {
     e.preventDefault();
     if (searchTerm.trim() !== '') {
       setIsOpen(false);
-      router.push(`/vegetaux?search=${encodeURIComponent(searchTerm.trim())}`);
+      router.push(`/produits?search=${encodeURIComponent(searchTerm.trim())}`);
       setSearchTerm('');
     }
   };
 
-  const handleSuggestionClick = (product) => {
+  const handleSuggestionClick = () => {
     setIsOpen(false);
     setSearchTerm('');
-    router.push(productPath(product));
   };
 
+  // Au clavier : Échap ferme les suggestions, et en sortir avec Tab aussi
+  const handleKeyDown = (event) => {
+    if (event.key !== 'Escape' || !isOpen) return;
+    setIsOpen(false);
+    inputRef.current?.focus();
+  };
+  const handleBlur = (event) => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+  };
+
+  const suggestionCount = suggestions?.length ?? 0;
+
   return (
-    <div ref={wrapperRef} className="relative max-w-xl mx-0 md:mx-auto">
-      <form onSubmit={handleSearch}>
-        <div className="flex items-center border border-jardinerie-primary rounded-lg bg-[#EAECE1] overflow-hidden h-12 shadow-sm focus-within:ring-2 focus-within:ring-jardinerie-primary/50 transition-all">
+    <div ref={wrapperRef} onKeyDown={handleKeyDown} onBlur={handleBlur} className="relative max-w-xl mx-0 md:mx-auto">
+      <form role="search" onSubmit={handleSearch}>
+        <div className="flex items-center border border-jardinerie-primary rounded-lg bg-[#EAECE1] overflow-hidden h-12 shadow-sm focus-within:ring-2 focus-within:ring-jardinerie-primary transition-all">
           
           <input 
+            ref={inputRef}
             type="text" 
+            aria-label="Rechercher une plante, un outil"
+            autoComplete="off"
             placeholder="Rechercher une plante, un outil..." 
             value={searchTerm}
             onChange={(e) => {
@@ -79,7 +95,7 @@ export default function SearchBar() {
               if (suggestions?.length > 0) setIsOpen(true);
             }}
             onFocus={() => { if (suggestions?.length > 0) setIsOpen(true); }}
-            className="w-full py-2 px-6 bg-transparent focus:outline-none text-jardinerie-text placeholder-jardinerie-text/50"
+            className="w-full py-2 px-6 bg-transparent focus:outline-none text-jardinerie-text placeholder-jardinerie-text"
           />
           
           <div className="h-8 border-l border-jardinerie-primary"></div>
@@ -99,28 +115,38 @@ export default function SearchBar() {
         </div>
       </form>
 
+      {/* Annonce du nombre de suggestions : elles apparaissent sans que le focus bouge */}
+      <p role="status" className="sr-only">
+        {showSuggestions && suggestions && (suggestionCount > 0
+          ? `${suggestionCount} suggestion${suggestionCount > 1 ? 's' : ''}, touche Tab pour y accéder`
+          : 'Aucun résultat')}
+      </p>
+
       {showSuggestions && suggestions && (
         <div className="absolute left-0 mt-2 w-full overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-black ring-opacity-5 z-50 transition-all">
           <ul className="max-h-80 overflow-y-auto divide-y divide-gray-100">
             {suggestions.length > 0 ? (
               suggestions.map((product) => (
-                <li
-                  key={product.id}
-                  className="flex cursor-pointer items-center gap-4 p-3 transition-colors hover:bg-[#EAECE1]/50"
-                  onClick={() => handleSuggestionClick(product)}
-                >
-                  <img
-                    src={product.main_image_url ? resolveAssetUrl(product.main_image_url) : placeholderImg.src}
-                    alt={product.product_name}
-                    className="h-10 w-10 rounded-md object-cover border border-gray-200"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-semibold text-gray-900 truncate">{product.product_name}</h4>
-                    <p className="text-xs text-gray-500 truncate">{product.category_name}</p>
-                  </div>
-                  <div className="text-sm font-bold text-jardinerie-primary whitespace-nowrap">
-                    {product.price_tax_incl} €
-                  </div>
+                <li key={product.id}>
+                  {/* Un vrai lien : atteignable au clavier, et ouvrable dans un nouvel onglet */}
+                  <Link
+                    href={productPath(product)}
+                    onClick={handleSuggestionClick}
+                    className="flex items-center gap-4 p-3 transition-colors hover:bg-[#EAECE1]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-jardinerie-primary"
+                  >
+                    <img
+                      src={product.main_image_url ? resolveAssetUrl(product.main_image_url) : placeholderImg.src}
+                      alt=""
+                      className="h-10 w-10 rounded-md object-cover border border-gray-200"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 truncate">{product.product_name}</p>
+                      <p className="text-xs text-gray-500 truncate">{product.category_name}</p>
+                    </div>
+                    <div className="text-sm font-bold text-jardinerie-primary whitespace-nowrap">
+                      {product.price_tax_incl} €
+                    </div>
+                  </Link>
                 </li>
               ))
             ) : (

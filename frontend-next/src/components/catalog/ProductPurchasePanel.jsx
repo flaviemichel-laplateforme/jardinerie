@@ -101,7 +101,7 @@ export default function ProductPurchasePanel({
           onClick={onAddToCart}
           disabled={!inStock}
           className={`flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[10px] px-4 font-bold transition-colors ${focusRing} ${
-            inStock ? 'bg-jardinerie-primary text-white hover:bg-green-700' : 'cursor-not-allowed bg-gray-200 text-gray-400'
+            inStock ? 'bg-jardinerie-primary text-white hover:bg-green-700' : 'cursor-not-allowed bg-gray-200 text-gray-700'
           }`}
         >
           {inStock && <ShoppingCart size={18} aria-hidden="true" />}

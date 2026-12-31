@@ -21,7 +21,7 @@ export default function OrdersList() {
 
       {orders.length === 0 ? (
         <div className="rounded-xl border border-jardinerie-primary/20 bg-jardinerie-bg p-10 text-center">
-          <p className="mb-4 text-jardinerie-text/70">Vous n&apos;avez pas encore passé de commande.</p>
+          <p className="mb-4 text-jardinerie-text">Vous n&apos;avez pas encore passé de commande.</p>
           <Link href="/vegetaux" className="inline-block rounded-full bg-jardinerie-primary px-8 py-3 text-sm font-bold text-white hover:bg-green-700">
             Découvrir nos végétaux
           </Link>

@@ -55,11 +55,10 @@ function CatalogContent({ mode, initial }) {
         <h1 className="text-2xl font-bold uppercase tracking-wider text-jardinerie-text">
           {searchQuery ? `Résultats pour "${searchQuery}"` : config.title}
         </h1>
-        {products.length > 0 && (
-          <span className="text-sm font-medium text-jardinerie-text/60">
-            {config.countLabel(total)}
-          </span>
-        )}
+        {/* role="status" : le nouveau nombre de résultats est annoncé quand un filtre change */}
+        <p role="status" className="text-sm font-medium text-jardinerie-text">
+          {products.length > 0 ? config.countLabel(total) : <span className="sr-only">Aucun résultat</span>}
+        </p>
       </div>
 
       <div className="flex flex-col gap-8 lg:flex-row xl:gap-10">
@@ -86,9 +85,9 @@ function CatalogContent({ mode, initial }) {
           className={`relative min-h-[400px] min-w-0 flex-1 transition-opacity ${isPending ? 'opacity-50' : ''}`}
         >
           {error && products.length === 0 ? (
-            <div className="py-20 text-center font-medium text-red-500">{error}</div>
+            <div role="alert" className="py-20 text-center font-medium text-red-600">{error}</div>
           ) : products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center opacity-70">
+            <div className="flex flex-col items-center justify-center py-20 text-center">
               <p className="text-lg font-medium text-jardinerie-text">{EMPTY_MESSAGES[mode]}</p>
               <button
                 type="button"
@@ -110,7 +109,7 @@ function CatalogContent({ mode, initial }) {
               {hasMore && (
                 <div ref={sentinelRef} className="flex flex-col items-center gap-2 py-8">
                   {loading && <Spinner message="Chargement des produits suivants..." />}
-                  {error && !loading && <p className="text-sm text-red-500">{error}</p>}
+                  {error && !loading && <p role="alert" className="text-sm text-red-600">{error}</p>}
                 </div>
               )}
             </>

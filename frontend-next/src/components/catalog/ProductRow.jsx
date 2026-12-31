@@ -60,11 +60,12 @@ export default function ProductRow({ title, products }) {
   }, [updateScrollState, products]);
 
   // Une flèche fait défiler d'environ 80 % de la largeur visible : on garde
-  // une carte de repère d'un clic à l'autre. Une flèche inactive ne fait rien.
+  // une carte de repère d'un clic à l'autre. 'auto' : animé par la classe motion-safe:scroll-smooth, sauf si le visiteur
+  // a demandé moins d'animations. Une flèche inactive ne fait rien.
   const scrollByPage = (direction, isEnabled) => {
     const scroller = scrollerRef.current;
     if (!scroller || !isEnabled) return;
-    scroller.scrollBy({ left: direction * scroller.clientWidth * 0.8, behavior: 'smooth' });
+    scroller.scrollBy({ left: direction * scroller.clientWidth * 0.8, behavior: 'auto' });
   };
 
   // Le curseur déplace le carrousel directement sur la carte choisie.
@@ -106,7 +107,7 @@ export default function ProductRow({ title, products }) {
             aria-label={`${title} : produits précédents`}
             className={`${arrowClass} -left-4`}
           >
-            <ChevronLeft size={22} />
+            <ChevronLeft size={22} aria-hidden="true" />
           </button>
         )}
 
@@ -119,14 +120,14 @@ export default function ProductRow({ title, products }) {
         <div
           ref={scrollerRef}
           onScroll={updateScrollState}
-          className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-6 overflow-x-auto motion-safe:scroll-smooth pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {products.map((product) => (
             // Largeur fixe : les cartes gardent la même taille quel que soit l'écran, et sur mobile
             // on devine la carte suivante, ce qui invite à glisser.
             // shrink-0 empêche les cartes de s'écraser pour tenir dans la ligne.
             <div key={product.id} className="w-[240px] shrink-0 snap-start sm:w-[260px]">
-              <ProductCard product={product} />
+              <ProductCard product={product} heading="h3" />
             </div>
           ))}
         </div>
@@ -139,7 +140,7 @@ export default function ProductRow({ title, products }) {
             aria-label={`${title} : produits suivants`}
             className={`${arrowClass} -right-4`}
           >
-            <ChevronRight size={22} />
+            <ChevronRight size={22} aria-hidden="true" />
           </button>
         )}
       </div>

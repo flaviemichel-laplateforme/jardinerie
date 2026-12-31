@@ -25,7 +25,8 @@ export default function SplitSection({
         <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl md:aspect-auto md:h-[400px]">
           <img 
             src={fond.src} 
-            alt="Jardinage professionnel" 
+            alt=""
+            loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
           />
         </div>
@@ -44,7 +45,7 @@ export default function SplitSection({
             Cultivez votre passion avec nos experts
           </h2>
           
-          <p className="mb-8 text-lg text-jardinerie-text/70">
+          <p className="mb-8 text-lg text-jardinerie-text">
             Que vous soyez novice ou jardinier chevronné, notre équipe sélectionne pour vous les meilleurs végétaux et vous accompagne pas à pas pour créer le jardin de vos rêves. 
           </p>
           

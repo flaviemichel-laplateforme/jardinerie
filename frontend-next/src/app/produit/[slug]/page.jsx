@@ -96,6 +96,20 @@ function productJsonLd(product, description, images) {
   };
 }
 
+/** Fil d'Ariane pour Google : mêmes étapes que celui de la page, sauf celles sans adresse (Google exige un lien) */
+function breadcrumbJsonLd(items, product) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [...items.filter((item) => item.to), { label: product.product_name, to: productPath(product) }].map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.label,
+      item: `${SITE_URL}${item.to}`,
+    })),
+  };
+}
+
 /** Exposition et arrosage : pastille d'icône + libellé. L'icône est décorative, l'information est portée par le texte. */
 function PlantNeeds({ product }) {
   const exposure = SUN_EXPOSURE_CONFIG[product.sun_exposure];
@@ -166,19 +180,22 @@ export default async function ProductPage({ params }) {
   if (galleryImages.length === 0) galleryImages.push({ url: fallbackImage, alt: product.product_name });
 
   const catalogHref = product.plant_id ? '/vegetaux' : '/jardinage';
-  // Fil d'Ariane : une étape sans lien (la sous-catégorie, quand elle existe) est la page courante
+  // Fil d'Ariane : la dernière étape est la page courante ; la sous-catégorie n'a pas de page à elle, donc pas de lien
   const breadcrumbItems = [
     { label: 'Accueil', to: '/' },
     { label: product.category_name, to: catalogHref },
     ...(product.subcategory_name ? [{ label: product.subcategory_name }] : []),
+    { label: product.product_name },
   ];
 
   const parsedDescription = parseProductDescription(product.description, product.latin_name);
-  const jsonLd = productJsonLd(
+  const productData = productJsonLd(
     product,
     truncate(summaryOf(product) || product.product_name, 500),
     galleryImages.map((image) => image.url)
   );
+
+  const jsonLd = [productData, breadcrumbJsonLd(breadcrumbItems, product)];
 
   // Seuls les champs utiles à l'achat partent vers le navigateur (pas la description complète)
   const buyBoxProduct = {
@@ -230,7 +247,7 @@ export default async function ProductPage({ params }) {
 
               {product.plant_id && product.latin_name && (
                 <p className="mt-2 text-sm text-gray-500">
-                  <i className="font-serif">{product.latin_name}</i>
+                  <i lang="la" className="font-serif">{product.latin_name}</i>
                   {product.genus && ` (${product.genus} ${product.species || ''})`}
                 </p>
               )}

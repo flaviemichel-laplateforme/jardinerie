@@ -145,7 +145,7 @@ export default function ProductBuyBox({ product }) {
               className={`min-h-[48px] flex-1 rounded-[10px] px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jardinerie-primary focus-visible:ring-offset-2 ${
                 currentStockQty > 0
                   ? 'bg-jardinerie-primary text-white hover:bg-green-700'
-                  : 'cursor-not-allowed bg-gray-200 text-gray-400'
+                  : 'cursor-not-allowed bg-gray-200 text-gray-700'
               }`}
             >
               {currentStockQty > 0 ? 'Ajouter au panier' : 'Rupture de stock'}

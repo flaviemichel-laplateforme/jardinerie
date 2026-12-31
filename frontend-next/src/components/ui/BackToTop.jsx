@@ -23,7 +23,10 @@ export default function BackToTop({ bottomClass = 'bottom-6' }) {
     }, [] );
 
     const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+        // Le focus remonte aussi : sinon, au clavier, Tab repartirait du bas de la page
+        document.getElementById('contenu')?.focus({ preventScroll: true });
     };
 
     if (!isVisible) return null;
@@ -35,7 +38,7 @@ export default function BackToTop({ bottomClass = 'bottom-6' }) {
             aria-label="Retour en haut de la page"
             className={`fixed right-6 z-30 ${bottomClass} flex h-12 w-12 items-center justify-center rounded-full bg-jardinerie-primary text-white shadow-lg ring-2 ring-white transition-opacity hover:opacity-80`}
         >
-            <ArrowUp size={22} />
+            <ArrowUp size={22} aria-hidden="true" />
         </button>
     );
 }

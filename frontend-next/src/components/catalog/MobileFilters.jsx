@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
-
-// Éléments atteignables au clavier à l'intérieur du panneau (pour le piège à focus)
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href]';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 // Anneau de focus commun à tous les contrôles de ce composant
 const focusRing =
@@ -25,56 +23,14 @@ const focusRing =
  */
 export default function MobileFilters({ chips, activeCount, resultCount, onReset, children }) {
   const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef(null);
   const panelRef = useRef(null);
   const closeButtonRef = useRef(null);
   const titleId = useId();
 
-  // Tant que le panneau est ouvert : on bloque le défilement de la page, on gère Échap
-  // et Tab (le focus reste dans le panneau). À la fermeture, le focus revient sur le
-  // bouton "Filtrer" : indispensable pour ne pas perdre un utilisateur au clavier.
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const trigger = triggerRef.current;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-        return;
-      }
-      if (e.key !== 'Tab' || !panelRef.current) return;
-
-      const focusable = panelRef.current.querySelectorAll(FOCUSABLE);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      // Boucle : Tab sur le dernier élément revient au premier, et inversement avec Maj+Tab
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      trigger?.focus();
-    };
-  }, [isOpen]);
+  useDialogFocus({ isOpen, panelRef, initialFocusRef: closeButtonRef, onClose: () => setIsOpen(false) });
 
   const hasResultCount = typeof resultCount === 'number';
   const resultLabel = hasResultCount ? `${resultCount} résultat${resultCount > 1 ? 's' : ''}` : '';
-  const triggerLabel =
-    activeCount > 0 ? `Filtrer, ${activeCount} filtre${activeCount > 1 ? 's' : ''} actif${activeCount > 1 ? 's' : ''}` : 'Filtrer';
 
   return (
     <>
@@ -125,12 +81,10 @@ export default function MobileFilters({ chips, activeCount, resultCount, onReset
         sticky + order-last (et non fixed) : elle reste collée en bas de l'écran pendant
         le défilement, mais s'arrête à la fin de la liste, donc ne recouvre jamais le footer. */}
       <button
-        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        aria-label={triggerLabel}
         // Marges négatives : la barre s'étend jusqu'à 12 px des bords de l'écran (même retrait que ci-dessus)
         className={`sticky bottom-3 z-30 -mx-7 order-last flex min-h-[48px] sm:-mx-9 md:-mx-11 items-center justify-between rounded-[10px] bg-jardinerie-primary px-4 text-white shadow-lg lg:hidden ${focusRing}`}
       >
@@ -140,6 +94,7 @@ export default function MobileFilters({ chips, activeCount, resultCount, onReset
           {activeCount > 0 && (
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-jardinerie-primary">
               {activeCount}
+              <span className="sr-only"> filtre{activeCount > 1 ? 's' : ''} actif{activeCount > 1 ? 's' : ''}</span>
             </span>
           )}
         </span>

@@ -25,7 +25,7 @@ export default function Spinner({
 
       {/* Le texte optionnel (annonce déjà via role/status) */}
       {message && (
-        <p className="motion-safe:animate-pulse text-sm font-medium text-jardinerie-text">
+        <p className="text-sm font-medium text-jardinerie-text">
           {message}
         </p>
       )}

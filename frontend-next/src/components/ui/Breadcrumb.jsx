@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react';
  * Sur mobile : une seule ligne sans cadre (elle défile horizontalement si elle est trop longue) ;
  * à partir de md : dans un cadre.
  *
- * @param {{ label: string, to?: string }[]} items - Les étapes. La dernière, sans `to`, est la page courante.
+ * @param {{ label: string, to?: string }[]} items - Les étapes. La dernière est la page courante.
  */
 export default function Breadcrumb({ items }) {
   return (
@@ -20,7 +20,10 @@ export default function Breadcrumb({ items }) {
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="font-medium text-gray-900">
+              <span
+                aria-current={index === items.length - 1 ? 'page' : undefined}
+                className={index === items.length - 1 ? 'font-medium text-gray-900' : undefined}
+              >
                 {item.label}
               </span>
             )}

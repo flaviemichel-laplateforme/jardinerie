@@ -64,7 +64,7 @@ export default function AddressesManager() {
       <FormMessage>{deleteError}</FormMessage>
 
       {addresses.length === 0 ? (
-        <p className="rounded-xl border border-jardinerie-primary/20 bg-jardinerie-bg p-8 text-center text-jardinerie-text/70">
+        <p className="rounded-xl border border-jardinerie-primary/20 bg-jardinerie-bg p-8 text-center text-jardinerie-text">
           Vous n&apos;avez pas encore d&apos;adresse enregistrée.
         </p>
       ) : (

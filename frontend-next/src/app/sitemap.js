@@ -11,6 +11,7 @@ const STATIC_PAGES = [
   { path: '/jardinage', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/contact', changeFrequency: 'yearly', priority: 0.4 },
   { path: '/cgv', changeFrequency: 'yearly', priority: 0.2 },
+  { path: '/accessibilite', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/mentions-legales', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/politique-confidentialite', changeFrequency: 'yearly', priority: 0.2 },
 ];

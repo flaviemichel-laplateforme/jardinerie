@@ -48,6 +48,13 @@ export default function SiteChrome({ children }) {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-white font-sans">
+      {/* Premier élément au clavier : saute l'en-tête et le menu. Invisible tant qu'il n'a pas le focus. */}
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-jardinerie-primary focus:shadow-lg focus:outline focus:outline-2 focus:outline-jardinerie-primary"
+      >
+        Aller au contenu
+      </a>
       <Toaster
         position="bottom-right"
         // "!" (important) pour primer sur le style en ligne que react-hot-toast pose sur son conteneur
@@ -65,7 +72,11 @@ export default function SiteChrome({ children }) {
       <Header />
 
       {/* Espaces privés : sur mobile, la barre de navigation fixe en bas de l'écran ne doit pas masquer la fin du contenu */}
-      <main className={`min-w-0 flex-grow bg-jardinerie-bg/10 p-6 md:p-8 ${isPrivateSpace ? 'pb-24 md:pb-8' : ''}`}>
+      <main
+        id="contenu"
+        tabIndex={-1} // peut recevoir le focus depuis « Aller au contenu », sans être une étape de Tab
+        className={`min-w-0 scroll-mt-[var(--header-h,140px)] outline-none flex-grow bg-jardinerie-bg/10 p-6 md:p-8 ${isPrivateSpace ? 'pb-24 md:pb-8' : ''}`}
+      >
         <BackToTop bottomClass={backToTopBottomClass} />
         {children}
       </main>

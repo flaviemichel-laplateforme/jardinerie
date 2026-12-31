@@ -42,7 +42,6 @@ export default async function HomePage() {
       <h1 className="sr-only">La Jardinerie : végétaux et articles de jardinage en ligne</h1>
 
       <HeroBanner
-        altText="Promotion du moment"
         buttonText="Voir les offres du moment"
         buttonLink="/vegetaux"
       />

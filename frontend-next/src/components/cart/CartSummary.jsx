@@ -28,7 +28,7 @@ export default function CartSummary({ lines, shippingCost, total, estimate, canC
     <section aria-labelledby="cart-summary-title" className="rounded-[20px] border border-gray-100 bg-white p-6 shadow-sm">
       <h2 id="cart-summary-title" className="mb-6 text-xl font-bold text-jardinerie-text">Résumé</h2>
 
-      <dl className="mb-6 space-y-3 text-sm text-jardinerie-text/70">
+      <dl className="mb-6 space-y-3 text-sm text-jardinerie-text">
         <div className="flex justify-between">
           <dt>Sous-total HT</dt>
           <dd>{formatEuro(totalHT)}</dd>
@@ -67,8 +67,8 @@ export default function CartSummary({ lines, shippingCost, total, estimate, canC
       <p className="mb-6 min-h-[1rem] text-center text-xs text-gray-600" aria-live="polite">{checkoutHint}</p>
 
       <div className="flex flex-col items-center">
-        <span className="mb-3 text-[10px] font-bold uppercase tracking-widest text-jardinerie-text/60">Paiement sécurisé</span>
-        <div className="flex justify-center gap-5 text-jardinerie-text/80" aria-hidden="true">
+        <span className="mb-3 text-[10px] font-bold uppercase tracking-widest text-jardinerie-text">Paiement sécurisé</span>
+        <div className="flex justify-center gap-5 text-jardinerie-text" aria-hidden="true">
           <CreditCard className="h-6 w-6" />
           <ShieldCheck className="h-6 w-6" />
           <Smartphone className="h-6 w-6" />

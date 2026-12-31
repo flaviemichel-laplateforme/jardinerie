@@ -12,7 +12,8 @@ import placeholderImg from '../../assets/img/placeholder-vegetaux.png';
 import { useCart } from '../../contexts/CartContext';
 import { productPath } from '../../utils/productUrl';
 
-export default function ProductCard({ product }) {
+/** @param {'h2'|'h3'} heading - Niveau du titre : h2 dans un catalogue, h3 sous le titre d'une rangée de l'accueil */
+export default function ProductCard({ product, heading: Heading = 'h2' }) {
   const { addToCart, cartItems } = useCart();
 
   // Déstructuration sécurisée avec des valeurs par défaut
@@ -64,7 +65,8 @@ export default function ProductCard({ product }) {
         {/* Icône d'exposition (Haut Droite) */}
         {exposureIcon && (
           <div className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm">
-            <exposureIcon.Icon size={18} color={exposureIcon.color} />
+            <exposureIcon.Icon size={18} color={exposureIcon.color} aria-hidden="true" />
+            <span className="sr-only">Exposition : {exposureIcon.label}</span>
           </div>
         )}
 
@@ -81,10 +83,10 @@ export default function ProductCard({ product }) {
         
         {/* Titres et description */}
         <div>
-          <h2 className="line-clamp-2 text-lg font-bold leading-tight text-jardinerie-text">
+          <Heading className="line-clamp-2 text-lg font-bold leading-tight text-jardinerie-text">
             {product_name}
-          </h2>
-          <p className="mt-1 text-sm font-medium text-jardinerie-text/70">
+          </Heading>
+          <p className="mt-1 text-sm font-medium text-jardinerie-text">
             {subcategory_name}
           </p>
         </div>
@@ -101,6 +103,7 @@ export default function ProductCard({ product }) {
           <div className="flex items-center gap-2">
             <Link
               href={productPath(product)}
+              aria-label={`Voir le détail : ${product_name}`}
               className="rounded-full border border-jardinerie-primary bg-transparent px-6 py-2 text-xs font-bold text-jardinerie-text transition-all hover:border-white hover:bg-jardinerie-primary hover:text-jardinerie-light"
             >
               Voir le détail
@@ -112,13 +115,14 @@ export default function ProductCard({ product }) {
                 onClick={handleAddToCart}
                 disabled={stock_quantity <= 0}
                 title="Ajouter au panier"
+                aria-label={`Ajouter au panier : ${product_name}`}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-jardinerie-primary text-white transition-all hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300"
               >
-                <ShoppingCart size={16} />
+                <ShoppingCart size={16} aria-hidden="true" />
               </button>
               {cartQuantity > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
-                  {cartQuantity}
+                <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white">
+                  {cartQuantity}<span className="sr-only"> dans le panier</span>
                 </span>
               )}
             </div>

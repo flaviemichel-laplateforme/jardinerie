@@ -4,7 +4,7 @@ import fondImage from '../../assets/img/fond.jpg';
 // On leur donne des valeurs par défaut au cas où on oublierait de les renseigner.
 export default function HeroBanner({ 
   imageSrc = fondImage.src, 
-  altText = "Bannière promotionnelle",
+  altText = "", // vide : photo d'ambiance, sans information à transmettre
   buttonText = "Voir les offres",
   buttonLink = "/vegetaux"
 }) {
@@ -17,6 +17,7 @@ export default function HeroBanner({
         <img 
           src={imageSrc} 
           alt={altText} 
+          fetchPriority="high" // plus grande image du premier écran : chargée en priorité (LCP)
           className="absolute inset-0 h-full w-full object-cover object-top opacity-80"
         />
         

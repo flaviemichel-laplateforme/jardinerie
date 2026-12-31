@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useApi } from '../../hooks/useApi';
 import { filterService } from '../../services/filterService';
+import FilterGroup from './FilterGroup';
 import MobileFilters from './MobileFilters';
 
 export default function FilterSidebar({
@@ -136,7 +137,7 @@ export default function FilterSidebar({
   if (error) {
     return (
       <aside className="mb-8 w-full shrink-0 pr-0 md:mb-0 md:w-64 md:pr-6 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
-        <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm border border-red-100">
+        <div role="alert" className="p-4 bg-red-50 text-red-700 rounded-xl text-sm border border-red-100">
           Impossible de charger les filtres pour le moment.
         </div>
       </aside>
@@ -145,8 +146,8 @@ export default function FilterSidebar({
 
   if (!apiFilters) {
     return (
-      <aside className="mb-8 w-full shrink-0 pr-0 md:mb-0 md:w-64 md:pr-6 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto h-96 animate-pulse bg-gray-50 rounded-2xl border border-gray-100 hidden lg:flex items-center justify-center">
-        <span className="text-gray-400 text-sm">Chargement des filtres...</span>
+      <aside className="mb-8 w-full shrink-0 pr-0 md:mb-0 md:w-64 md:pr-6 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto h-96 bg-gray-50 rounded-2xl border border-gray-100 hidden lg:flex items-center justify-center">
+        <span className="text-gray-600 text-sm">Chargement des filtres...</span>
       </aside>
     );
   }
@@ -156,26 +157,6 @@ export default function FilterSidebar({
   // Du plus acide au plus alcalin. Une valeur ajoutée depuis l'admin n'est pas dans cette liste : elle passe à la fin.
   const phOrder = ['Acide', 'Neutre', 'Alcalin'];
   const phRank = (label) => (phOrder.includes(label) ? phOrder.indexOf(label) : phOrder.length);
-
-  const options = {
-    categories: apiFilters.categories || [],
-    subcategories: apiFilters.subcategories || [],
-    expositions: (apiFilters.expositions || []).sort(
-      (a, b) => exposureOrder.indexOf(a.id) - exposureOrder.indexOf(b.id)
-    ),
-    water: (apiFilters.water || []).sort(
-      (a, b) => waterOrder.indexOf(a.id) - waterOrder.indexOf(b.id)
-    ),
-    soilTypes: apiFilters.soil_types || [],
-    soilPh: [...(apiFilters.soil_ph || [])].sort((a, b) => phRank(a.label) - phRank(b.label)),
-    criteria: apiFilters.criteria || [],
-  };
-
-  // Les deux filtres de sol s'affichent de la même façon : un seul bloc de JSX pour les deux.
-  const soilGroups = [
-    { key: 'soil_types', title: 'Nature du sol', items: options.soilTypes, active: activeSoilTypes },
-    { key: 'soil_ph', title: 'pH du sol', items: options.soilPh, active: activeSoilPh },
-  ].filter((group) => group.items.length > 0);
 
   const translateLabel = (technicalValue) => {
     const dictionary = {
@@ -187,6 +168,20 @@ export default function FilterSidebar({
       'High': 'Arrosage élevé',
     };
     return dictionary[technicalValue] || technicalValue;
+  };
+
+  const options = {
+    categories: apiFilters.categories || [],
+    subcategories: apiFilters.subcategories || [],
+    expositions: (apiFilters.expositions || [])
+      .map(({ id }) => ({ id, label: translateLabel(id) }))
+      .sort((a, b) => exposureOrder.indexOf(a.id) - exposureOrder.indexOf(b.id)),
+    water: (apiFilters.water || [])
+      .map(({ id }) => ({ id, label: translateLabel(id) }))
+      .sort((a, b) => waterOrder.indexOf(a.id) - waterOrder.indexOf(b.id)),
+    soilTypes: apiFilters.soil_types || [],
+    soilPh: [...(apiFilters.soil_ph || [])].sort((a, b) => phRank(a.label) - phRank(b.label)),
+    criteria: apiFilters.criteria || [],
   };
 
   const showBotanicalFilters = mode !== 'jardinage';
@@ -217,143 +212,39 @@ export default function FilterSidebar({
   // affichent exactement le même contenu, avec les mêmes handlers.
   const filterSections = (
     <>
-        <div className="mb-6">
-          <h3 className="mb-3 text-sm font-semibold text-jardinerie-text/80">Catégories</h3>
-          <div className="flex flex-col space-y-2">
-            {options.categories.map((cat) => (
-              <label key={`cat-${cat.id}`} className="group flex cursor-pointer items-center space-x-3">
-                <input
-                  type="checkbox"
-                  className="form-checkbox h-4 w-4 rounded border-gray-300 accent-jardinerie-primary focus:ring-2 focus:ring-jardinerie-primary/50"
-                  checked={activeCategories.includes(String(cat.id))}
-                  onChange={() => handleCheckboxChange('categories', cat.id)}
-                />
-                <span className="text-sm text-gray-600 transition-colors group-hover:text-jardinerie-primary">{cat.label}</span>
-              </label>
-            ))}
-            {options.categories.length === 0 && (
-               <span className="text-sm text-gray-400 italic">Aucune catégorie.</span>
-            )}
-          </div>
-        </div>
+        <FilterGroup title="Catégories" items={options.categories} selected={activeCategories} onToggle={(id) => handleCheckboxChange('categories', id)} />
 
-        {activeCategories.length > 0 && options.subcategories.length > 0 && (
-          <div className="mb-6">
-            <h3 className="mb-3 text-sm font-semibold text-jardinerie-text/80">Sous-catégories</h3>
-            <div className="flex flex-col space-y-2">
-              {options.subcategories.map((sub) => (
-                <label key={`subcat-${sub.id}`} className="group flex cursor-pointer items-center space-x-3">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox h-4 w-4 rounded border-gray-300 accent-jardinerie-primary focus:ring-2 focus:ring-jardinerie-primary/50"
-                    checked={activeSubcategories.includes(String(sub.id))}
-                    onChange={() => handleCheckboxChange('subcategories', sub.id)}
-                  />
-                  <span className="text-sm text-gray-600 transition-colors group-hover:text-jardinerie-primary">{sub.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+        {activeCategories.length > 0 && (
+          <FilterGroup title="Sous-catégories" items={options.subcategories} selected={activeSubcategories} onToggle={(id) => handleCheckboxChange('subcategories', id)} />
         )}
 
         {showBotanicalFilters && (
           <>
-            <div className="mb-6">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-jardinerie-text/80">
-                Exposition
-              </h3>
-              <div className="flex flex-col space-y-2">
-                {options.expositions.map((exp) => (
-                  <label key={`exp-${exp.id}`} className="group flex cursor-pointer items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      className="form-checkbox h-4 w-4 rounded border-gray-300 accent-jardinerie-primary focus:ring-2 focus:ring-jardinerie-primary/50"
-                      checked={activeExpositions.includes(String(exp.id))}
-                      onChange={() => handleCheckboxChange('expositions', exp.id)}
-                    />
-                    <span className="text-sm text-gray-600 transition-colors group-hover:text-jardinerie-primary">{translateLabel(exp.id)}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div className="mb-6">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-jardinerie-text/80">
-                Besoins en eau
-              </h3>
-              <div className="flex flex-col space-y-2">
-                {options.water.map((w) => (
-                  <label key={`water-${w.id}`} className="group flex cursor-pointer items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      className="form-checkbox h-4 w-4 rounded border-gray-300 accent-jardinerie-primary focus:ring-2 focus:ring-jardinerie-primary/50"
-                      checked={activeWater.includes(String(w.id))}
-                      onChange={() => handleCheckboxChange('water', w.id)}
-                    />
-                    <span className="text-sm text-gray-600 transition-colors group-hover:text-jardinerie-primary">{translateLabel(w.id)}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {soilGroups.map((group) => (
-              <div key={group.key} className="mb-6">
-                <h3 className="mb-3 text-sm font-semibold text-jardinerie-text/80">{group.title}</h3>
-                <div className="flex flex-col space-y-2">
-                  {group.items.map((item) => (
-                    <label key={`${group.key}-${item.id}`} className="group flex cursor-pointer items-center space-x-3">
-                      <input
-                        type="checkbox"
-                        className="form-checkbox h-4 w-4 rounded border-gray-300 accent-jardinerie-primary focus:ring-2 focus:ring-jardinerie-primary/50"
-                        checked={group.active.includes(String(item.id))}
-                        onChange={() => handleCheckboxChange(group.key, item.id)}
-                      />
-                      <span className="text-sm text-gray-600 transition-colors group-hover:text-jardinerie-primary">{item.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            {options.criteria.length > 0 && (
-              <div className="mb-6">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-jardinerie-text/80">
-                  Critères
-                </h3>
-                <div className="flex flex-col space-y-2">
-                  {options.criteria.map((crit) => (
-                    <label key={`criteria-${crit.id}`} className="group flex cursor-pointer items-center space-x-3">
-                      <input
-                        type="checkbox"
-                        className="form-checkbox h-4 w-4 rounded border-gray-300 accent-jardinerie-primary focus:ring-2 focus:ring-jardinerie-primary/50"
-                        checked={activeCriteria.includes(String(crit.id))}
-                        onChange={() => handleCheckboxChange('criteria', crit.id)}
-                      />
-                      <span className="text-sm text-gray-600 transition-colors group-hover:text-jardinerie-primary">{crit.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
+            <FilterGroup title="Exposition" items={options.expositions} selected={activeExpositions} onToggle={(id) => handleCheckboxChange('expositions', id)} />
+            <FilterGroup title="Besoins en eau" items={options.water} selected={activeWater} onToggle={(id) => handleCheckboxChange('water', id)} />
+            <FilterGroup title="Nature du sol" items={options.soilTypes} selected={activeSoilTypes} onToggle={(id) => handleCheckboxChange('soil_types', id)} />
+            <FilterGroup title="pH du sol" items={options.soilPh} selected={activeSoilPh} onToggle={(id) => handleCheckboxChange('soil_ph', id)} />
+            <FilterGroup title="Critères" items={options.criteria} selected={activeCriteria} onToggle={(id) => handleCheckboxChange('criteria', id)} />
           </>
         )}
 
-        <div className="mt-6 border-t border-gray-100 pt-6">
+        <div role="group" aria-label="Prix" className="mt-6 border-t border-gray-100 pt-6">
           <div className="flex items-center justify-between">
-            <h3 className="mb-3 text-sm font-semibold text-jardinerie-text/80">Prix</h3>
-            <button onClick={resetPrice} className="text-xs text-gray-500 hover:text-gray-700">
-              Réinitialiser
+            <p className="mb-3 text-sm font-semibold text-jardinerie-text">Prix</p>
+            <button type="button" onClick={resetPrice} className="text-xs text-gray-600 underline hover:text-gray-900">
+              Réinitialiser<span className="sr-only"> le prix</span>
             </button>
           </div>
 
           <div className="rounded-md bg-gray-50 p-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs text-gray-500">Min</label>
-              <label className="text-xs text-gray-500">Max</label>
+              {/* Repères visuels : le nom complet des champs est dans leur aria-label */}
+              <span className="text-xs text-gray-600" aria-hidden="true">Min</span>
+              <span className="text-xs text-gray-600" aria-hidden="true">Max</span>
             </div>
             <div className="mt-2 flex items-center space-x-3">
               <input
-                type="number" min={MIN} max={MAX} value={priceMin}
+                type="number" aria-label="Min : prix minimum en euros" min={MIN} max={MAX} value={priceMin}
                 onChange={(e) => handleMinInput(e.target.value)}
                 onBlur={commitPriceChange}
                 onKeyDown={(e) => e.key === 'Enter' && commitPriceChange()}
@@ -361,7 +252,7 @@ export default function FilterSidebar({
               />
               <div className="flex-1" />
               <input
-                type="number" min={MIN} max={MAX} value={priceMax}
+                type="number" aria-label="Max : prix maximum en euros" min={MIN} max={MAX} value={priceMax}
                 onChange={(e) => handleMaxInput(e.target.value)}
                 onBlur={commitPriceChange}
                 onKeyDown={(e) => e.key === 'Enter' && commitPriceChange()}
@@ -381,24 +272,26 @@ export default function FilterSidebar({
               />
               
               <input
-                type="range" min={MIN} max={MAX} value={priceMin}
+                type="range" aria-label="Prix minimum" aria-valuetext={`${priceMin} €`} min={MIN} max={MAX} value={priceMin}
                 onChange={(e) => handleMinInput(e.target.value)}
                 onMouseUp={commitPriceChange}
                 onTouchEnd={commitPriceChange}
+                onKeyUp={(e) => e.key.startsWith('Arrow') && commitPriceChange()}
                 className="absolute left-0 right-0 top-0 h-6 w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
                 style={{ zIndex: priceMin > MAX * 0.5 ? 25 : 20 }}
               />
               <input
-                type="range" min={MIN} max={MAX} value={priceMax}
+                type="range" aria-label="Prix maximum" aria-valuetext={`${priceMax} €`} min={MIN} max={MAX} value={priceMax}
                 onChange={(e) => handleMaxInput(e.target.value)}
                 onMouseUp={commitPriceChange}
                 onTouchEnd={commitPriceChange}
+                onKeyUp={(e) => e.key.startsWith('Arrow') && commitPriceChange()}
                 className="absolute left-0 right-0 top-0 h-6 w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
                 style={{ zIndex: priceMin > MAX * 0.5 ? 20 : 25 }}
               />
             </div>
 
-            <div className="mt-2 text-right text-xs text-gray-500">
+            <div className="mt-2 text-right text-xs text-gray-600">
               {priceMin === priceMax ? `${priceMin} €` : `${priceMin} € — ${priceMax} €`}
             </div>
           </div>
@@ -415,7 +308,7 @@ export default function FilterSidebar({
         <div className="mb-6 flex items-center justify-between border-b border-gray-100 pb-4">
           <h2 className="font-bold uppercase tracking-wider text-jardinerie-text">Filtres</h2>
           {hasActiveFilters && (
-            <button onClick={onReset} className="text-xs font-medium text-red-500 underline transition-colors hover:text-red-700">
+            <button type="button" onClick={onReset} className="text-xs font-medium text-red-600 underline transition-colors hover:text-red-700">
               Effacer tout
             </button>
           )}

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 /**
- * Fenêtre de confirmation. Au clavier : Échap annule, le focus démarre sur « Annuler » (le choix prudent) et revient
+ * Fenêtre de confirmation. Au clavier : Échap annule, le focus démarre sur « Annuler » (le choix prudent), reste dans la fenêtre et revient
  * sur le bouton qui a ouvert la fenêtre à la fermeture.
  */
 export default function ConfirmModal({
@@ -18,23 +19,9 @@ export default function ConfirmModal({
   variant = 'danger',
 }) {
   const cancelRef = useRef(null);
+  const panelRef = useRef(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const opener = document.activeElement;
-    cancelRef.current?.focus();
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onCancel();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      opener?.focus?.();
-    };
-  }, [isOpen, onCancel]);
+  useDialogFocus({ isOpen, panelRef, initialFocusRef: cancelRef, onClose: onCancel });
 
   if (!isOpen) return null;
 
@@ -47,6 +34,7 @@ export default function ConfirmModal({
     // Clic sur le fond = annulation
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={onCancel}>
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"

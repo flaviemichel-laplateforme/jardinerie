@@ -46,8 +46,8 @@ export default function CartLine({ item, unavailable = false, onQuantityChange, 
             >
               <span aria-hidden="true">−</span>
             </button>
-            <span className="w-6 text-center text-sm font-medium text-jardinerie-text" aria-label={`Quantité : ${item.quantity}`}>
-              {item.quantity}
+            <span className="w-6 text-center text-sm font-medium text-jardinerie-text">
+              <span className="sr-only">Quantité : </span>{item.quantity}
             </span>
             <button
               type="button"
