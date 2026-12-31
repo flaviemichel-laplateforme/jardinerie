@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { cacheLife } from 'next/cache';
 import { CATALOG_MODES, PRODUCTS_PER_PAGE, normalizeFilters } from '../../constants/catalogModes';
+import { fetchFromServer } from '../../services/fetchFromServer';
 import Skeleton from '../ui/Skeleton';
 import CatalogView from './CatalogView';
 
@@ -17,7 +18,7 @@ async function getFirstPage(mode, filters) {
   params.set('limit', String(PRODUCTS_PER_PAGE));
 
   try {
-    const response = await fetch(CATALOG_MODES[mode].buildUrl(params));
+    const response = await fetchFromServer(CATALOG_MODES[mode].buildUrl(params));
     const result = await response.json();
     if (!response.ok || !result.success) {
       return { key: filters, items: [], hasMore: false, total: 0, error: result.message ?? 'Impossible de charger le catalogue.' };

@@ -1,5 +1,6 @@
 import { cacheLife } from 'next/cache';
 import { productService } from '../services/productService';
+import { fetchFromServer } from '../services/fetchFromServer';
 import HeroBanner from '../components/ui/HeroBanner';
 import SplitSection from '../components/catalog/SplitSection';
 import ProductRow from '../components/catalog/ProductRow';
@@ -20,7 +21,7 @@ async function getProducts(params) {
   cacheLife('minutes');
 
   try {
-    const response = await fetch(productService.buildCatalogUrl(new URLSearchParams(params)));
+    const response = await fetchFromServer(productService.buildCatalogUrl(new URLSearchParams(params)));
     const result = await response.json();
     return response.ok && result.success ? result.data : [];
   } catch {

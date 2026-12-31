@@ -1,5 +1,6 @@
 import { cacheLife } from 'next/cache';
 import { productService } from './productService';
+import { fetchFromServer } from './fetchFromServer';
 
 // Données produit lues par le SERVEUR (fiche produit, sitemap). Résultats mis en cache, rafraîchis au plus toutes
 // les minutes : la fiche, ses métadonnées (titre, description) et le sitemap partagent le même appel à l'API.
@@ -12,7 +13,7 @@ export async function getProduct(id) {
   'use cache';
   cacheLife('minutes');
 
-  const response = await fetch(productService.buildProductDetailUrl(id));
+  const response = await fetchFromServer(productService.buildProductDetailUrl(id));
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`L'API a répondu ${response.status} pour le produit ${id}`);
 
@@ -26,7 +27,7 @@ export async function getAllProducts() {
   cacheLife('minutes');
 
   try {
-    const response = await fetch(productService.buildCatalogUrl(new URLSearchParams()));
+    const response = await fetchFromServer(productService.buildCatalogUrl(new URLSearchParams()));
     const result = await response.json();
     return response.ok && result.success ? result.data : [];
   } catch {

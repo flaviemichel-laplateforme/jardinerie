@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { productService } from './services/productService';
+import { fetchFromServer } from './services/fetchFromServer';
 import { productPath } from './utils/productUrl';
 
 /**
@@ -44,7 +45,7 @@ async function redirectOldProductUrl(request) {
   const id = request.nextUrl.pathname.split('/').pop();
 
   try {
-    const response = await fetch(productService.buildProductDetailUrl(id));
+    const response = await fetchFromServer(productService.buildProductDetailUrl(id));
     if (response.ok) {
       const { data } = await response.json();
       if (data) return NextResponse.redirect(new URL(productPath(data), request.url), 308);
